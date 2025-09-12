@@ -53,6 +53,10 @@ export class MemStorage implements IStorage {
       photographerDate: agreement.photographerDate || "",
       comingSoonDate: agreement.comingSoonDate || "",
       cancellationDate: agreement.cancellationDate || "",
+      // Ensure null fields are properly typed
+      primaryAgentId: agreement.primaryAgentId || null,
+      agentAssistant: agreement.agentAssistant || null,
+      additionalEmails: agreement.additionalEmails || null,
     };
     this.listingAgreements.set(id, listingAgreement);
     return listingAgreement;
@@ -70,7 +74,7 @@ export class MemStorage implements IStorage {
       ...existing, 
       ...agreement,
       // Ensure additionalEmails is properly typed
-      additionalEmails: Array.isArray(agreement.additionalEmails) ? agreement.additionalEmails : existing.additionalEmails 
+      additionalEmails: Array.isArray(agreement.additionalEmails) ? agreement.additionalEmails as string[] : existing.additionalEmails 
     };
     this.listingAgreements.set(id, updated);
     return updated;

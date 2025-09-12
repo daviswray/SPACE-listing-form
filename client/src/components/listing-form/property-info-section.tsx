@@ -48,9 +48,48 @@ export function PropertyInfoSection({ form, isOpen, onToggle, sectionNumber }: P
           <CardContent className="p-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
-              <div>
-                <h3 className="text-md font-medium text-foreground mb-4">Basic Property Details</h3>
-                <div className="space-y-4">
+              <div className="md:col-span-2">
+                <h3 className="text-md font-medium text-foreground mb-4">Property Address</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="propertyAddress"
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-3">
+                        <FormLabel>Street Address</FormLabel>
+                        <FormControl>
+                          <Input placeholder="123 Main Street" {...field} value={field.value || ""} data-testid="input-property-address" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="propertyCity"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>City</FormLabel>
+                        <FormControl>
+                          <Input placeholder="City" {...field} value={field.value || ""} data-testid="input-property-city" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="propertyState"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>State</FormLabel>
+                        <FormControl>
+                          <Input placeholder="State" {...field} value={field.value || ""} data-testid="input-property-state" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={form.control}
                     name="postalCode"
@@ -64,6 +103,12 @@ export function PropertyInfoSection({ form, isOpen, onToggle, sectionNumber }: P
                       </FormItem>
                     )}
                   />
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-md font-medium text-foreground mb-4">Basic Property Details</h3>
+                <div className="space-y-4">
                   <FormField
                     control={form.control}
                     name="propertyType"

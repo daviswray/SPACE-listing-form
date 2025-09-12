@@ -37,6 +37,9 @@ export const listingAgreements = pgTable("listing_agreements", {
   
   // Property Info
   postalCode: text("postal_code").default(""),
+  propertyAddress: text("property_address").default(""),
+  propertyCity: text("property_city").default(""),
+  propertyState: text("property_state").default(""),
   propertyType: text("property_type").default(""),
   vacant: boolean("vacant").default(false),
   yearBuilt: text("year_built").default(""),
