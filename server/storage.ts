@@ -53,10 +53,18 @@ export class MemStorage implements IStorage {
       photographerDate: agreement.photographerDate || "",
       comingSoonDate: agreement.comingSoonDate || "",
       cancellationDate: agreement.cancellationDate || "",
-      // Ensure null fields are properly typed
+      // Ensure null fields are properly typed - convert undefined to null for schema compatibility
       primaryAgentId: agreement.primaryAgentId || null,
       agentAssistant: agreement.agentAssistant || null,
-      additionalEmails: agreement.additionalEmails || null,
+      secondAgentFirstName: agreement.secondAgentFirstName || null,
+      secondAgentLastName: agreement.secondAgentLastName || null,
+      secondAgentSplitAmount: agreement.secondAgentSplitAmount || null,
+      transactionCoordinatorId: agreement.transactionCoordinatorId || "",
+      goesBy: agreement.goesBy || null,
+      entityName: agreement.entityName || null,
+      coachName: agreement.coachName || "",
+      coachPercentage: agreement.coachPercentage || null,
+      additionalEmails: (agreement.additionalEmails as string[]) || null,
     };
     this.listingAgreements.set(id, listingAgreement);
     return listingAgreement;
