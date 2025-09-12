@@ -1,0 +1,153 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertListingAgreementSchema } from "@shared/schema";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+// Configure multer for file uploads
+const uploadsDir = path.join(process.cwd(), 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+const upload = multer({
+  dest: uploadsDir,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF files are allowed'));
+    }
+  },
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Create a new listing agreement
+  app.post("/api/listing-agreements", upload.single('listingAgreementPdf'), async (req, res) => {
+    try {
+      const data = req.body;
+      
+      // Handle file upload
+      if (req.file) {
+        const filename = `${Date.now()}-${req.file.originalname}`;
+        const filepath = path.join(uploadsDir, filename);
+        fs.renameSync(req.file.path, filepath);
+        data.listingAgreementPdfPath = filename;
+      }
+
+      // Parse additional emails if provided
+      if (data.additionalEmails && typeof data.additionalEmails === 'string') {
+        try {
+          data.additionalEmails = JSON.parse(data.additionalEmails);
+        } catch {
+          data.additionalEmails = [];
+        }
+      }
+
+      // Convert boolean strings to actual booleans
+      if (data.hasSecondSeller === 'true') data.hasSecondSeller = true;
+      if (data.hasSecondSeller === 'false') data.hasSecondSeller = false;
+      if (data.vacant === 'true') data.vacant = true;
+      if (data.vacant === 'false') data.vacant = false;
+
+      const validatedData = insertListingAgreementSchema.parse(data);
+      const agreement = await storage.createListingAgreement(validatedData);
+      
+      res.json(agreement);
+    } catch (error: any) {
+      console.error('Error creating listing agreement:', error);
+      res.status(400).json({ 
+        message: error.message || "Failed to create listing agreement",
+        errors: error.errors || []
+      });
+    }
+  });
+
+  // Get all listing agreements
+  app.get("/api/listing-agreements", async (req, res) => {
+    try {
+      const agreements = await storage.getAllListingAgreements();
+      res.json(agreements);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to fetch listing agreements" });
+    }
+  });
+
+  // Get a specific listing agreement
+  app.get("/api/listing-agreements/:id", async (req, res) => {
+    try {
+      const agreement = await storage.getListingAgreement(req.params.id);
+      if (!agreement) {
+        return res.status(404).json({ message: "Listing agreement not found" });
+      }
+      res.json(agreement);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to fetch listing agreement" });
+    }
+  });
+
+  // Update a listing agreement
+  app.patch("/api/listing-agreements/:id", upload.single('listingAgreementPdf'), async (req, res) => {
+    try {
+      const data = req.body;
+      
+      // Handle file upload
+      if (req.file) {
+        const filename = `${Date.now()}-${req.file.originalname}`;
+        const filepath = path.join(uploadsDir, filename);
+        fs.renameSync(req.file.path, filepath);
+        data.listingAgreementPdfPath = filename;
+      }
+
+      // Parse additional emails if provided
+      if (data.additionalEmails && typeof data.additionalEmails === 'string') {
+        try {
+          data.additionalEmails = JSON.parse(data.additionalEmails);
+        } catch {
+          data.additionalEmails = [];
+        }
+      }
+
+      const agreement = await storage.updateListingAgreement(req.params.id, data);
+      if (!agreement) {
+        return res.status(404).json({ message: "Listing agreement not found" });
+      }
+      
+      res.json(agreement);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Failed to update listing agreement" });
+    }
+  });
+
+  // Delete a listing agreement
+  app.delete("/api/listing-agreements/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteListingAgreement(req.params.id);
+      if (!success) {
+        return res.status(404).json({ message: "Listing agreement not found" });
+      }
+      res.json({ message: "Listing agreement deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to delete listing agreement" });
+    }
+  });
+
+  // Serve uploaded files
+  app.get("/api/uploads/:filename", (req, res) => {
+    const filepath = path.join(uploadsDir, req.params.filename);
+    if (fs.existsSync(filepath)) {
+      res.sendFile(filepath);
+    } else {
+      res.status(404).json({ message: "File not found" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
