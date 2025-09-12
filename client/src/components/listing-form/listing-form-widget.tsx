@@ -84,6 +84,7 @@ export function ListingFormWidget() {
   const form = useForm<InsertListingAgreement>({
     resolver: zodResolver(insertListingAgreementSchema),
     defaultValues,
+    mode: "onBlur", // Enable real-time validation on blur
   });
 
   const createListingMutation = useMutation({
