@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertListingAgreementSchema } from "@shared/schema";
+import { fubApiService } from "./fub-api";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -145,6 +146,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.sendFile(filepath);
     } else {
       res.status(404).json({ message: "File not found" });
+    }
+  });
+
+  // FUB API routes for auto-population
+  app.get("/api/fub/contact/:id", async (req, res) => {
+    try {
+      const contact = await fubApiService.getContact(req.params.id);
+      if (!contact) {
+        return res.status(404).json({ message: "Contact not found" });
+      }
+      res.json(contact);
+    } catch (error: any) {
+      console.error('Error fetching FUB contact:', error);
+      res.status(500).json({ message: error.message || "Failed to fetch contact" });
+    }
+  });
+
+  app.get("/api/fub/contact-form-data/:id", async (req, res) => {
+    try {
+      const contact = await fubApiService.getContact(req.params.id);
+      if (!contact) {
+        return res.status(404).json({ message: "Contact not found" });
+      }
+      
+      const formData = fubApiService.extractFormData(contact);
+      res.json(formData);
+    } catch (error: any) {
+      console.error('Error fetching FUB contact form data:', error);
+      res.status(500).json({ message: error.message || "Failed to fetch contact data" });
+    }
+  });
+
+  app.get("/api/fub/search", async (req, res) => {
+    try {
+      const { email, phone, firstName, lastName } = req.query;
+      
+      const searchParams: any = {};
+      if (email) searchParams.email = email as string;
+      if (phone) searchParams.phone = phone as string;
+      if (firstName) searchParams.firstName = firstName as string;
+      if (lastName) searchParams.lastName = lastName as string;
+
+      const contacts = await fubApiService.searchContacts(searchParams);
+      res.json(contacts);
+    } catch (error: any) {
+      console.error('Error searching FUB contacts:', error);
+      res.status(500).json({ message: error.message || "Failed to search contacts" });
+    }
+  });
+
+  app.get("/api/fub/lead/:contactId", async (req, res) => {
+    try {
+      const lead = await fubApiService.getLeadByContactId(req.params.contactId);
+      if (!lead) {
+        return res.status(404).json({ message: "Lead not found" });
+      }
+      res.json(lead);
+    } catch (error: any) {
+      console.error('Error fetching FUB lead:', error);
+      res.status(500).json({ message: error.message || "Failed to fetch lead" });
     }
   });
 

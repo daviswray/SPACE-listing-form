@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { insertListingAgreementSchema, type InsertListingAgreement } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Form } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Save, Check, Send } from "lucide-react";
+import { Save, Check, Send, Search, User } from "lucide-react";
 
 import { FormProgress } from "./form-progress";
 import { ContactInfoSection } from "./contact-info-section";
@@ -81,6 +81,8 @@ export function ListingFormWidget() {
   });
 
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [contactId, setContactId] = useState<string>("");
+  const [showContactSearch, setShowContactSearch] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -89,6 +91,34 @@ export function ListingFormWidget() {
     defaultValues,
     mode: "onBlur", // Enable real-time validation on blur
   });
+
+  // Query to fetch contact form data from FUB
+  const { data: contactFormData, isLoading: isLoadingContact } = useQuery({
+    queryKey: ['/api/fub/contact-form-data', contactId],
+    enabled: !!contactId,
+  });
+
+  // Auto-populate form when contact data is fetched
+  useEffect(() => {
+    if (contactFormData) {
+      // Pre-fill contact info
+      if (contactFormData.firstName) form.setValue('leadFirstName', contactFormData.firstName);
+      if (contactFormData.lastName) form.setValue('leadLastName', contactFormData.lastName);
+      if (contactFormData.email) form.setValue('leadEmail', contactFormData.email);
+      if (contactFormData.phone) form.setValue('leadPhone', contactFormData.phone);
+      
+      // Pre-fill property address info if available
+      if (contactFormData.address) form.setValue('propertyAddress', contactFormData.address);
+      if (contactFormData.city) form.setValue('propertyCity', contactFormData.city);
+      if (contactFormData.state) form.setValue('propertyState', contactFormData.state);
+      if (contactFormData.postalCode) form.setValue('postalCode', contactFormData.postalCode);
+
+      toast({
+        title: "Contact Data Loaded",
+        description: "Form has been pre-filled with contact information from Follow Up Boss.",
+      });
+    }
+  }, [contactFormData, form, toast]);
 
   const createListingMutation = useMutation({
     mutationFn: async (data: InsertListingAgreement) => {
@@ -196,6 +226,61 @@ export function ListingFormWidget() {
             completionPercentage={progressPercentage}
             openSections={openSections}
           />
+
+          {/* FUB Contact Auto-Population */}
+          <div className="mt-6 p-4 bg-muted/50 rounded-lg">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <User className="h-4 w-4 text-muted-foreground" />
+                <h3 className="text-sm font-medium text-foreground">Auto-Populate from Follow Up Boss</h3>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowContactSearch(!showContactSearch)}
+                data-testid="button-toggle-contact-search"
+              >
+                <Search className="mr-2 h-4 w-4" />
+                {showContactSearch ? 'Hide' : 'Search Contact'}
+              </Button>
+            </div>
+            
+            {showContactSearch && (
+              <div className="space-y-4">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Enter FUB Contact ID"
+                    value={contactId}
+                    onChange={(e) => setContactId(e.target.value)}
+                    className="flex-1 px-3 py-2 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+                    data-testid="input-contact-id"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      if (contactId.trim()) {
+                        // Trigger the query by setting a non-empty contactId
+                        setContactId(contactId.trim());
+                      }
+                    }}
+                    disabled={!contactId.trim() || isLoadingContact}
+                    data-testid="button-load-contact"
+                  >
+                    {isLoadingContact ? 'Loading...' : 'Load Contact'}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Enter a Follow Up Boss Contact ID to auto-populate the form with contact and property information.
+                  <br />
+                  <strong>Note:</strong> Required fields (*) will still need your confirmation even if pre-filled.
+                </p>
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
 
