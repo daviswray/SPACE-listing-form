@@ -93,7 +93,16 @@ export function ListingFormWidget() {
   });
 
   // Query to fetch contact form data from FUB
-  const { data: contactFormData, isLoading: isLoadingContact } = useQuery({
+  const { data: contactFormData, isLoading: isLoadingContact } = useQuery<{
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+  }>({
     queryKey: ['/api/fub/contact-form-data', contactId],
     enabled: !!contactId,
   });
