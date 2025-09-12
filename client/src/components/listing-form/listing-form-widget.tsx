@@ -134,12 +134,12 @@ export function ListingFormWidget() {
     }));
   };
 
-  const validateForm = () => {
-    form.trigger();
+  const validateForm = async () => {
+    const isValid = await form.trigger();
     const errors = form.formState.errors;
     const errorCount = Object.keys(errors).length;
     
-    if (errorCount === 0) {
+    if (isValid && errorCount === 0) {
       toast({
         title: "Validation Passed",
         description: "All required fields are filled correctly!",
