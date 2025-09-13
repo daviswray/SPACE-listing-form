@@ -139,13 +139,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve uploaded files
+  // Serve uploaded files (secure against path traversal)
   app.get("/api/uploads/:filename", (req, res) => {
-    const filepath = path.join(uploadsDir, req.params.filename);
-    if (fs.existsSync(filepath)) {
-      res.sendFile(filepath);
-    } else {
-      res.status(404).json({ message: "File not found" });
+    try {
+      const filename = req.params.filename;
+      
+      // Prevent path traversal attacks
+      if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+        return res.status(400).json({ message: "Invalid filename" });
+      }
+      
+      // Use sendFile with root option for security
+      res.sendFile(filename, { 
+        root: uploadsDir,
+        dotfiles: 'deny' // Prevent access to hidden files
+      }, (err) => {
+        if (err) {
+          res.status(404).json({ message: "File not found" });
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
     }
   });
 

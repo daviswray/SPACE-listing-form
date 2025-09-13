@@ -64,6 +64,8 @@ export class MemStorage implements IStorage {
       entityName: agreement.entityName || null,
       coachName: agreement.coachName || "",
       coachPercentage: agreement.coachPercentage || null,
+      hasSecondSeller: agreement.hasSecondSeller ?? false,
+      vacant: agreement.vacant ?? false,
       additionalEmails: (agreement.additionalEmails as string[]) || null,
     };
     this.listingAgreements.set(id, listingAgreement);
