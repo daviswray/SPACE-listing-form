@@ -84,7 +84,6 @@ export function DatesSection({ form, isOpen, onToggle, sectionNumber }: DatesSec
                             data-testid="input-expiration-date" 
                           />
                         </FormControl>
-                        <FormMessage />
                       </FormItem>
                     )}
                   />
