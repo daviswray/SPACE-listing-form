@@ -67,7 +67,6 @@ export function DatesSection({ form, isOpen, onToggle, sectionNumber }: DatesSec
                             data-testid="input-listing-date" 
                           />
                         </FormControl>
-                        <FormMessage />
                       </FormItem>
                     )}
                   />
