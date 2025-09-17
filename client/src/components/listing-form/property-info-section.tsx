@@ -60,7 +60,6 @@ export function PropertyInfoSection({ form, isOpen, onToggle, sectionNumber }: P
                         <FormControl>
                           <Input placeholder="123" {...field} value={field.value || ""} data-testid="input-street-no" />
                         </FormControl>
-                        <FormMessage />
                       </FormItem>
                     )}
                   />
