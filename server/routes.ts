@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertListingAgreementSchema } from "@shared/schema";
 import { fubApiService } from "./fub-api";
+import { skyslopeApiService } from "./skyslope-api";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -60,7 +61,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertListingAgreementSchema.parse(data);
       const agreement = await storage.createListingAgreement(validatedData);
       
-      res.json(agreement);
+      // Create SkySlope listing transaction in background
+      let skyslapeResult = null;
+      try {
+        console.log('Creating SkySlope listing transaction...');
+        const skyslopeTransaction = await skyslopeApiService.createListingTransaction(validatedData);
+        console.log('SkySlope transaction created:', skyslopeTransaction.id);
+        
+        // Upload PDF document if present
+        if (req.file && data.listingAgreementPdfPath) {
+          console.log('Uploading document to SkySlope...');
+          const filePath = path.join(uploadsDir, data.listingAgreementPdfPath);
+          const skyslopeDocument = await skyslopeApiService.uploadDocument(
+            skyslopeTransaction.transactionId,
+            filePath,
+            `${agreement.id}-listing-agreement.pdf`
+          );
+          console.log('Document uploaded to SkySlope:', skyslopeDocument.fileId);
+          
+          skyslapeResult = {
+            transaction: skyslopeTransaction,
+            document: skyslopeDocument
+          };
+        } else {
+          skyslapeResult = {
+            transaction: skyslopeTransaction
+          };
+        }
+      } catch (skyslapeError) {
+        // Log SkySlope errors but don't fail the entire request
+        // The listing agreement was created successfully in our system
+        console.error('SkySlope integration error (non-fatal):', skyslapeError);
+        skyslapeResult = {
+          error: skyslapeError instanceof Error ? skyslapeError.message : 'Unknown SkySlope error'
+        };
+      }
+      
+      res.json({
+        ...agreement,
+        skyslope: skyslapeResult
+      });
     } catch (error: any) {
       console.error('Error creating listing agreement:', error);
       res.status(400).json({ 
