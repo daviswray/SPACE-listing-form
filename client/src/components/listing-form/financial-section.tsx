@@ -69,7 +69,6 @@ export function FinancialSection({ form, isOpen, onToggle, sectionNumber }: Fina
                             data-testid="input-list-price" 
                           />
                         </FormControl>
-                        <FormMessage />
                       </FormItem>
                     )}
                   />
