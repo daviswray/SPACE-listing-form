@@ -15,6 +15,7 @@ import { FormProgress } from "./form-progress";
 import { ContactInfoSection } from "./contact-info-section";
 import { SecondSellerSection } from "./second-seller-section";
 import { PropertyInfoSection } from "./property-info-section";
+import { SkySlopeIntegrationSection } from "./skyslope-integration-section";
 import { DatesSection } from "./dates-section";
 import { FinancialSection } from "./financial-section";
 import { OtherInfoSection } from "./other-info-section";
@@ -88,6 +89,7 @@ export function ListingFormWidget() {
     "contact-info": true,
     "second-seller": false,
     "property-info": false,
+    "skyslope-integration": false,
     "dates": false,
     "financial": false,
     "other-info": false,
@@ -331,32 +333,39 @@ export function ListingFormWidget() {
             sectionNumber={3}
           />
 
+          <SkySlopeIntegrationSection 
+            form={form}
+            isOpen={openSections["skyslope-integration"]}
+            onToggle={() => toggleSection("skyslope-integration")}
+            sectionNumber={4}
+          />
+
           <DatesSection 
             form={form}
             isOpen={openSections["dates"]}
             onToggle={() => toggleSection("dates")}
-            sectionNumber={4}
+            sectionNumber={5}
           />
 
           <FinancialSection 
             form={form}
             isOpen={openSections["financial"]}
             onToggle={() => toggleSection("financial")}
-            sectionNumber={5}
+            sectionNumber={6}
           />
 
           <OtherInfoSection 
             form={form}
             isOpen={openSections["other-info"]}
             onToggle={() => toggleSection("other-info")}
-            sectionNumber={6}
+            sectionNumber={7}
           />
 
           <DocumentUploadSection 
             form={form}
             isOpen={openSections["document-upload"]}
             onToggle={() => toggleSection("document-upload")}
-            sectionNumber={7}
+            sectionNumber={8}
             uploadedFile={uploadedFile}
             setUploadedFile={setUploadedFile}
           />
