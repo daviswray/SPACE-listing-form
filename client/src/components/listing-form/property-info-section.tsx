@@ -50,15 +50,54 @@ export function PropertyInfoSection({ form, isOpen, onToggle, sectionNumber }: P
               
               <div className="md:col-span-2">
                 <h3 className="text-md font-medium text-foreground mb-4">Property Address</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="streetNo"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Street No. <span className="text-red-500">*</span></FormLabel>
+                        <FormControl>
+                          <Input placeholder="123" {...field} value={field.value || ""} data-testid="input-street-no" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="streetName"
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-2">
+                        <FormLabel>Street Name <span className="text-red-500">*</span></FormLabel>
+                        <FormControl>
+                          <Input placeholder="Main Street" {...field} value={field.value || ""} data-testid="input-street-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="postalCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Postal Code <span className="text-red-500">*</span></FormLabel>
+                        <FormControl>
+                          <Input placeholder="12345" {...field} value={field.value || ""} data-testid="input-postal-code" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={form.control}
                     name="propertyAddress"
                     render={({ field }) => (
-                      <FormItem className="md:col-span-3">
-                        <FormLabel>Street Address</FormLabel>
+                      <FormItem className="md:col-span-4">
+                        <FormLabel>Full Street Address (Optional)</FormLabel>
                         <FormControl>
-                          <Input placeholder="123 Main Street" {...field} value={field.value || ""} data-testid="input-property-address" />
+                          <Input placeholder="123 Main Street (auto-filled from above)" {...field} value={field.value || ""} data-testid="input-property-address" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -85,19 +124,6 @@ export function PropertyInfoSection({ form, isOpen, onToggle, sectionNumber }: P
                         <FormLabel>State</FormLabel>
                         <FormControl>
                           <Input placeholder="State" {...field} value={field.value || ""} data-testid="input-property-state" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="postalCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Postal Code</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Postal Code" {...field} value={field.value || ""} data-testid="input-postal-code" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

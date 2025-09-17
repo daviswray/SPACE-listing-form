@@ -48,6 +48,29 @@ export function OtherInfoSection({ form, isOpen, onToggle, sectionNumber }: Othe
         <CollapsibleContent>
           <CardContent className="p-6 space-y-6">
             
+            {/* SkySlope Commission Breakdown */}
+            <div>
+              <FormField
+                control={form.control}
+                name="additionalCommissionBreakdown"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Additional Commission Breakdown (SkySlope)</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Enter agent, TC, splits, etc. information for SkySlope..."
+                        className="min-h-[100px]"
+                        {...field} 
+                        value={field.value || ""} 
+                        data-testid="textarea-commission-breakdown" 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}

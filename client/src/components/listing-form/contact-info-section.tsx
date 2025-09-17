@@ -110,15 +110,64 @@ export function ContactInfoSection({ form, isOpen, onToggle, sectionNumber }: Co
               </div>
             </div>
 
+            {/* Seller Info for SkySlope */}
+            <div className="md:col-span-2">
+              <h3 className="text-md font-medium text-foreground mb-4">
+                Seller Information (SkySlope) <span className="text-red-500">*</span>
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="sellerFirstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Seller's First Name <span className="text-red-500">*</span></FormLabel>
+                      <FormControl>
+                        <Input placeholder="John" {...field} value={field.value || ""} data-testid="input-seller-first-name" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="sellerLastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Seller's Last Name <span className="text-red-500">*</span></FormLabel>
+                      <FormControl>
+                        <Input placeholder="Doe" {...field} value={field.value || ""} data-testid="input-seller-last-name" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
             {/* Agent Info */}
             <div>
               <h3 className="text-md font-medium text-foreground mb-4">Primary Agent</h3>
               <div className="space-y-4">
                 <FormField
                   control={form.control}
+                  name="listingAgentName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Listing Agent Name (SkySlope) <span className="text-red-500">*</span></FormLabel>
+                      <FormControl>
+                        <Input placeholder="Agent Full Name" {...field} value={field.value || ""} data-testid="input-listing-agent-name" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="primaryAgentId"
                   render={({ field }) => (
                     <FormItem>
+                      <FormLabel>Primary Agent</FormLabel>
                       <FormControl>
                         <Select onValueChange={field.onChange} value={field.value || ""} data-testid="select-primary-agent">
                           <SelectTrigger>
