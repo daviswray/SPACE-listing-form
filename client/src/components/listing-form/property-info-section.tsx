@@ -72,7 +72,6 @@ export function PropertyInfoSection({ form, isOpen, onToggle, sectionNumber }: P
                         <FormControl>
                           <Input placeholder="Main Street" {...field} value={field.value || ""} data-testid="input-street-name" />
                         </FormControl>
-                        <FormMessage />
                       </FormItem>
                     )}
                   />
