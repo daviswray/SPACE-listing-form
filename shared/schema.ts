@@ -48,6 +48,30 @@ export const listingAgreements = pgTable("listing_agreements", {
   doorCode: text("door_code").default(""),
   mlsNumber: text("mls_number").default(""),
   
+  // SkySlope Integration Fields
+  // Address/Property (Required for SkySlope)
+  streetNo: text("street_no").default(""),
+  streetName: text("street_name").default(""),
+  
+  // People (Required for SkySlope)
+  sellerFirstName: text("seller_first_name").default(""),
+  sellerLastName: text("seller_last_name").default(""),
+  listingAgentName: text("listing_agent_name").default(""),
+  
+  // Listing/Office (Required for SkySlope)
+  listPrice: decimal("list_price", { precision: 12, scale: 2 }).default("0"),
+  office: text("office").default(""),
+  listingType: text("listing_type").default(""),
+  source: text("source").default(""),
+  
+  // Dates & Commission (Required for SkySlope)
+  listingDate: date("listing_date"),
+  expirationDate: date("expiration_date"),
+  listingCommission: decimal("listing_commission", { precision: 5, scale: 2 }).default("0"),
+  
+  // Additional Commission Breakdown (Custom for SkySlope)
+  additionalCommissionBreakdown: text("additional_commission_breakdown").default(""),
+  
   // Dates
   signedDate: date("signed_date").notNull(),
   signInstallDate: date("sign_install_date").default(""),
@@ -85,6 +109,20 @@ export const insertListingAgreementSchema = createInsertSchema(listingAgreements
   lacPercentage: z.string().optional().refine((val) => !val || (!isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 100), "LAC percentage must be between 0 and 100"),
   secondAgentSplitAmount: z.string().optional().refine((val) => !val || (!isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 100), "Split amount must be between 0 and 100"),
   coachPercentage: z.string().optional().refine((val) => !val || (!isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 100), "Coach percentage must be between 0 and 100"),
+  // SkySlope required field validations
+  postalCode: z.string().min(1, "Postal code is required for SkySlope integration"),
+  streetNo: z.string().min(1, "Street number is required for SkySlope integration"),
+  streetName: z.string().min(1, "Street name is required for SkySlope integration"),
+  sellerFirstName: z.string().min(1, "Seller's first name is required for SkySlope integration"),
+  sellerLastName: z.string().min(1, "Seller's last name is required for SkySlope integration"),
+  listingAgentName: z.string().min(1, "Listing agent name is required for SkySlope integration"),
+  listPrice: z.string().min(1, "List price is required for SkySlope integration").refine((val) => !isNaN(Number(val)) && Number(val) > 0, "List price must be a positive number"),
+  office: z.string().min(1, "Office is required for SkySlope integration"),
+  listingType: z.string().min(1, "Listing type is required for SkySlope integration"),
+  source: z.string().min(1, "Source is required for SkySlope integration"),
+  listingDate: z.string().min(1, "Listing date is required for SkySlope integration").refine((val) => !isNaN(Date.parse(val)), "Invalid listing date format"),
+  expirationDate: z.string().min(1, "Expiration date is required for SkySlope integration").refine((val) => !isNaN(Date.parse(val)), "Invalid expiration date format"),
+  listingCommission: z.string().min(1, "Listing commission is required for SkySlope integration").refine((val) => !isNaN(Number(val)) && Number(val) >= 0 && Number(val) <= 100, "Listing commission must be between 0 and 100"),
 });
 
 export type InsertListingAgreement = z.infer<typeof insertListingAgreementSchema>;
