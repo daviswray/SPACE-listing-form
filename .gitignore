@@ -84,3 +84,7 @@ vite.config.ts.*
 *.tar.gz
 uploads/*
 !uploads/.gitkeep
+
+# Replit specific
+.local/
+*.zip
